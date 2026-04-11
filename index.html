@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>ProdGuard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Arial, sans-serif;
+    background: #0b1220;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .container {
+    background: #111827;
+    padding: 32px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 520px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.5);
+  }
+
+  h2 { font-size: 26px; margin-bottom: 6px; color: #f9fafb; }
+
+  .subtitle { color: #9ca3af; font-size: 14px; margin-bottom: 24px; }
+
+  .upload-area {
+    border: 2px dashed #374151;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+    cursor: pointer;
+  }
+  .upload-area:hover { border-color: #10b981; }
+  .upload-area label { cursor: pointer; color: #9ca3af; font-size: 14px; }
+  .upload-area label span { color: #10b981; font-weight: bold; }
+  #zipFile { display: none; }
+  #fileName { margin-top: 8px; font-size: 13px; color: #6ee7b7; min-height: 18px; }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    background: #10b981;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  button:hover  { background: #059669; }
+  button:disabled { background: #374151; cursor: not-allowed; color: #6b7280; }
+
+  /* ── Error box ── */
+  #errorBox {
+    display: none;
+    margin-top: 16px;
+    background: #1c0a0a;
+    border: 1px solid #7f1d1d;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #fca5a5;
+    word-break: break-word;
+  }
+  #errorBox strong { display: block; margin-bottom: 4px; font-size: 14px; }
+
+  /* ── Result card ── */
+  #resultCard {
+    display: none;
+    margin-top: 24px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #1f2937;
+  }
+
+  .result-header { padding: 20px; text-align: center; }
+  .result-header.safe  { background: #064e3b; }
+  .result-header.risky { background: #7f1d1d; }
+
+  .result-label { font-size: 22px; font-weight: bold; margin-bottom: 4px; }
+  .result-label.safe  { color: #6ee7b7; }
+  .result-label.risky { color: #fca5a5; }
+  .result-score { font-size: 14px; color: #d1d5db; }
+
+  /* ── Score bar ── */
+  .score-bar-wrap {
+    background: #1f2937;
+    padding: 16px 20px;
+    border-top: 1px solid #374151;
+  }
+  .score-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #9ca3af;
+    margin-bottom: 6px;
+  }
+  .score-bar-bg { background: #374151; border-radius: 999px; height: 10px; overflow: hidden; }
+  .score-bar-fill { height: 100%; border-radius: 999px; transition: width 0.8s ease; }
+
+  /* ── Feature grid ── */
+  .features-section {
+    background: #0f172a;
+    padding: 16px 20px;
+    border-top: 1px solid #1f2937;
+  }
+  .features-title {
+    font-size: 12px;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+  .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .feature-item { background: #1f2937; border-radius: 6px; padding: 8px 10px; }
+  .feature-name {
+    font-size: 10px; color: #6b7280;
+    text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px;
+  }
+  .feature-value { font-size: 14px; font-weight: bold; color: #e5e7eb; }
+
+  /* ── Spinner ── */
+  .spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 3px solid #374151;
+    border-top-color: #10b981;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <h2>🛡️ ProdGuard</h2>
+  <p class="subtitle">Upload your repo ZIP to predict deployment risk</p>
+
+  <div class="upload-area">
+    <label for="zipFile">
+      <div style="font-size:28px;margin-bottom:6px;">📦</div>
+      <div>Drop your ZIP here or <span>browse</span></div>
+      <div id="fileName">No file selected</div>
+    </label>
+    <input type="file" id="zipFile" accept=".zip" onchange="onFileChange(this)">
+  </div>
+
+  <button id="uploadBtn" onclick="uploadZip()">Upload &amp; Predict</button>
+
+  <div id="errorBox"><strong>⚠️ Error</strong><span id="errorMsg"></span></div>
+
+  <div id="resultCard">
+    <div class="result-header" id="resultHeader">
+      <div class="result-label" id="resultLabel"></div>
+      <div class="result-score" id="resultScore"></div>
+    </div>
+
+    <div class="score-bar-wrap">
+      <div class="score-bar-label">
+        <span>Safe</span><span id="barPct">0%</span><span>Risky</span>
+      </div>
+      <div class="score-bar-bg">
+        <div class="score-bar-fill" id="scoreBarFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="features-section" id="featuresSection" style="display:none">
+      <div class="features-title">Extracted Features</div>
+      <div class="features-grid" id="featuresGrid"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function onFileChange(input) {
+    document.getElementById("fileName").textContent =
+      input.files[0] ? input.files[0].name : "No file selected";
+  }
+
+  function showError(msg) {
+    document.getElementById("errorMsg").textContent = msg;
+    document.getElementById("errorBox").style.display = "block";
+  }
+
+  function hideError() {
+    document.getElementById("errorBox").style.display = "none";
+  }
+
+  function setLoading(on) {
+    const btn = document.getElementById("uploadBtn");
+    btn.disabled = on;
+    btn.innerHTML = on
+      ? '<span class="spinner"></span>Analysing...'
+      : "Upload &amp; Predict";
+  }
+
+  function formatFeatureName(key) {
+    return key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  function formatFeatureValue(key, val) {
+    const ratioKeys = ["comment_density","test_coverage","duplication_percentage","lack_of_cohesion"];
+    if (ratioKeys.includes(key)) return (val * 100).toFixed(1) + "%";
+    if (typeof val === "number") return Number.isInteger(val) ? val : val.toFixed(2);
+    return val;
+  }
+
+  async function uploadZip() {
+    const file = document.getElementById("zipFile").files[0];
+    if (!file) { alert("Please select a ZIP file first."); return; }
+
+    hideError();
+    document.getElementById("resultCard").style.display = "none";
+    document.getElementById("featuresSection").style.display = "none";
+    setLoading(true);
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    let data;
+    try {
+      const res  = await fetch("/api/upload-zip", { method: "POST", body: formData });
+      const text = await res.text();
+
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        showError(`Server returned non-JSON (HTTP ${res.status}): ${text.slice(0, 300)}`);
+        setLoading(false);
+        return;
+      }
+
+      if (!res.ok || data.error) {
+        showError(data.error || `HTTP ${res.status} — check Flask server logs.`);
+        setLoading(false);
+        return;
+      }
+
+    } catch (networkErr) {
+      showError(`Cannot reach server. Is Flask running on port 5001? (${networkErr.message})`);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(false);
+
+    // Guard against undefined fields
+    if (data.result === undefined || data.risk_score === undefined) {
+      showError("Unexpected API response — missing 'result' or 'risk_score'. Got: " + JSON.stringify(data));
+      return;
+    }
+
+    // ── Render result ──────────────────────────────────────────────
+    const isRisky = data.result === "Risky";
+
+    document.getElementById("resultHeader").className = `result-header ${isRisky ? "risky" : "safe"}`;
+    document.getElementById("resultLabel").className  = `result-label  ${isRisky ? "risky" : "safe"}`;
+    document.getElementById("resultLabel").textContent = isRisky ? "⚠️ Risky to Deploy" : "✅ Safe to Deploy";
+    document.getElementById("resultScore").textContent =
+      `Risk Score: ${data.risk_score}%  |  Latency: ${data.latency_ms ?? "—"}ms`;
+
+    document.getElementById("resultCard").style.display = "block";
+
+    // Animate score bar
+    setTimeout(() => {
+      const fill = document.getElementById("scoreBarFill");
+      fill.style.width      = data.risk_score + "%";
+      fill.style.background = isRisky ? "#ef4444" : "#10b981";
+      document.getElementById("barPct").textContent = data.risk_score + "%";
+    }, 50);
+
+    // ── Feature breakdown ─────────────────────────────────────────
+    if (data.feature_dict && Object.keys(data.feature_dict).length > 0) {
+      const grid = document.getElementById("featuresGrid");
+      grid.innerHTML = "";
+      for (const [key, val] of Object.entries(data.feature_dict)) {
+        const item = document.createElement("div");
+        item.className = "feature-item";
+        item.innerHTML = `
+          <div class="feature-name">${formatFeatureName(key)}</div>
+          <div class="feature-value">${formatFeatureValue(key, val)}</div>`;
+        grid.appendChild(item);
+      }
+      document.getElementById("featuresSection").style.display = "block";
+    }
+  }
+</script>
+</body>
+</html>
