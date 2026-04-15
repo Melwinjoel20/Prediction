@@ -1,0 +1,44 @@
+{
+    "logistic_regression": {
+        "accuracy": 84.83,
+        "precision": 87.41,
+        "recall": 81.39,
+        "f1": 84.29,
+        "roc_auc": 91.18,
+        "latency_ms": 0.0001,
+        "throughput_rps": 7390885.99,
+        "train_time_sec": 0.0614,
+        "false_positives": 1365,
+        "false_negatives": 2167,
+        "true_positives": 9478,
+        "true_negatives": 10280
+    },
+    "random_forest": {
+        "accuracy": 93.93,
+        "precision": 99.97,
+        "recall": 87.89,
+        "f1": 93.54,
+        "roc_auc": 98.32,
+        "latency_ms": 0.0023,
+        "throughput_rps": 442239.24,
+        "train_time_sec": 6.9096,
+        "false_positives": 3,
+        "false_negatives": 1410,
+        "true_positives": 10235,
+        "true_negatives": 11642
+    },
+    "xgboost": {
+        "accuracy": 94.67,
+        "precision": 99.83,
+        "recall": 89.5,
+        "f1": 94.38,
+        "roc_auc": 99.57,
+        "latency_ms": 0.0012,
+        "throughput_rps": 851763.43,
+        "train_time_sec": 0.6665,
+        "false_positives": 18,
+        "false_negatives": 1223,
+        "true_positives": 10422,
+        "true_negatives": 11627
+    }
+}

@@ -1,0 +1,40 @@
+{
+    "id": "7929228a-0779-4671-bd5d-10dae87481a5",
+    "features": [
+        23148,
+        35,
+        82,
+        26,
+        38.78,
+        0.0014,
+        0.9396,
+        0.1603,
+        51,
+        2,
+        29.65,
+        21,
+        0.5288,
+        5,
+        15,
+        29
+    ],
+    "feature_dict": {
+        "lines_of_code": 23148,
+        "cyclomatic_complexity": 35,
+        "num_functions": 82,
+        "num_classes": 26,
+        "code_churn": 38.78,
+        "comment_density": 0.0014,
+        "test_coverage": 0.9396,
+        "duplication_percentage": 0.1603,
+        "avg_function_length": 51,
+        "depth_of_inheritance": 2,
+        "response_for_class": 29.65,
+        "coupling_between_objects": 21,
+        "lack_of_cohesion": 0.5288,
+        "static_analysis_warnings": 5,
+        "security_vulnerabilities": 15,
+        "performance_issues": 29
+    },
+    "timestamp": "2026-04-11T22:30:31.328143"
+}
